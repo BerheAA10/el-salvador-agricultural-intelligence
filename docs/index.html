@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Salvador AgriGeoAI · Results explorer</title>
+<meta name="description" content="Research portfolio exploring historical maize simulations, geospatial analysis, crop water allocation and satellite–crop-model comparison in El Salvador.">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="masthead">
+  <div class="brand"><span class="mark" aria-hidden="true">ES</span><div><strong>AgriGeoAI</strong><small>EL SALVADOR · RESEARCH PORTFOLIO</small></div></div>
+  <a class="doclink" href="methodology.html">Methodology &amp; sources ↗</a>
+</header>
+<main>
+<section class="hero">
+  <div class="intro"><span class="eyebrow">EARTH OBSERVATION / CROP SIMULATION</span>
+    <h1>Water, crops &amp;<br>climate intelligence</h1>
+    <p>Explore land cover, water consumption, rainfed maize productivity, drought risk and satellite–crop model comparisons across El Salvador.</p>
+    <p class="review">Research portfolio · modeled and satellite-derived results</p>
+  </div>
+  <div class="hero-map"><button class="hero-figure" id="hero-figure" type="button" aria-label="Enlarge historical seasonal water deficit risk map"><img src="assets/45_water_deficit_risk.png" alt="Historical seasonal water deficit risk: variability, severe annual deficit, and frequency of large deficits"></button><span>Historical seasonal water deficit risk · 1995–2025 · N150</span></div>
+</section>
+<div class="overview"><div><b>247</b><span>Maize grid locations</span></div><div><b>1995–2025</b><span>Historical modeling period</span></div><div><b>153,140</b><span>Designed scenario combinations</span></div><div><b>5 years</b><span>Matched WaPOR comparison</span></div></div>
+<nav class="tabs" aria-label="Results explorer" role="tablist">
+  <button id="tab-annual" role="tab" aria-selected="true" aria-controls="annual" data-tab="annual">Annual indicators</button>
+  <button id="tab-spatial" role="tab" aria-selected="false" aria-controls="spatial" data-tab="spatial">Spatial indicators</button>
+  <button id="tab-regression" role="tab" aria-selected="false" aria-controls="regression" data-tab="regression">DSSAT vs WaPOR</button>
+  <button id="tab-landcover" role="tab" aria-selected="false" aria-controls="landcover" data-tab="landcover">Major crops &amp; land cover</button>
+  <button id="tab-cropwater" role="tab" aria-selected="false" aria-controls="cropwater" data-tab="cropwater">Crop water use</button>
+  <button id="tab-gallery" role="tab" aria-selected="false" aria-controls="gallery" data-tab="gallery">Figure gallery</button>
+</nav>
+<section id="annual" role="tabpanel" aria-labelledby="tab-annual" class="panel">
+  <div class="panel-head"><div><p class="eyebrow">National annual indicators</p><h2>Long-term crop performance</h2><p>Fixed 2020 rainfed-area weighting. Yield includes modeled planting failures.</p></div><button class="outline" id="annual-download">Export selection CSV ↓</button></div>
+  <div class="filters"><label>Indicator<select id="annual-metric"></select></label><label>Cultivar<select id="annual-cultivar"></select></label><label>Nitrogen treatment<select id="annual-n"></select></label><label>Start year<select id="annual-start"></select></label><label>End year<select id="annual-end"></select></label></div>
+  <div class="split"><div class="chartbox"><div class="chart-label" id="annual-title"></div><canvas id="annual-chart" role="img" aria-label="Selected annual indicator time series"></canvas><div class="legend"><span class="key green"></span>Selected annual indicator</div></div><aside class="insights"><div class="metric"><span>Selected time period</span><strong id="annual-period">31 years</strong></div><div class="metric"><span>Mean of annual indicators</span><strong id="annual-mean">—</strong></div><div class="metric"><span id="annual-last-label">2025 value</span><strong id="annual-last">—</strong></div><p class="small">The mean shown is the arithmetic mean of selected annual values, not a recomputed volume-weighted multiyear ratio. These are simulated indicators, not reported national harvests.</p></aside></div>
+  <details><summary>View underlying annual values</summary><div class="table-wrap"><table><thead><tr><th>Year</th><th>Value</th></tr></thead><tbody id="annual-table"></tbody></table></div></details>
+</section>
+<section id="spatial" role="tabpanel" aria-labelledby="tab-spatial" class="panel" hidden>
+  <div class="panel-head"><div><p class="eyebrow">Grid-level 31-year indicators</p><h2>Geography of maize performance</h2><p>Explore native simulation grid centers. Click or hover over a cell, or select a grid location to inspect its values.</p></div><button class="outline" id="grid-download">Export selection CSV ↓</button></div>
+  <div class="filters"><label>Indicator<select id="grid-metric"></select></label><label>Cultivar<select id="grid-cultivar"></select></label><label>Nitrogen treatment<select id="grid-n"></select></label><label>Grid location<select id="grid-location-filter"></select></label></div>
+  <div class="split"><div class="chartbox"><div class="chart-label" id="grid-title"></div><canvas id="grid-chart" role="img" aria-label="Native grid location centers colored by selected indicator"></canvas><div class="colorlegend"><span id="grid-min"></span><i></i><span id="grid-max"></span></div><p class="small">Longitude and latitude in degrees. Square symbols are location centers, not exact clipped cell footprints.</p></div><aside class="insights"><div class="metric"><span>Selected grid</span><strong id="grid-id">Select a location</strong></div><div class="metric"><span>Indicator value</span><strong id="grid-val">—</strong></div><p id="grid-location" class="small">247 native grid locations. No interpolation is performed in this view.</p><div class="metric"><span>Available grid values</span><strong id="grid-count">—</strong></div></aside></div>
+</section>
+<section id="regression" role="tabpanel" aria-labelledby="tab-regression" class="panel" hidden>
+  <div class="panel-head"><div><p class="eyebrow">Matched five-year comparison</p><h2>Satellite and crop-model agreement</h2><p>Rainfed maize · 150 kg N/ha · 2018, 2020, 2023, 2024 and 2025.</p></div></div>
+  <div class="filters"><label>Period<select id="reg-period"></select></label><label>Water-use variable<select id="reg-var"><option value="ET">Actual ET (T + E)</option><option value="T">Transpiration</option></select></label><label>Cultivar<select id="reg-cultivar"></select></label><label>Matched year<select id="reg-year"></select></label></div>
+  <div class="split"><div class="chartbox"><div class="chart-label" id="reg-title"></div><canvas id="reg-chart" role="img" aria-label="DSSAT versus WaPOR scatter plot"></canvas><div class="legend yearlegend" id="yearlegend"></div></div><aside class="insights"><div class="metric"><span>Matched records</span><strong id="reg-n">—</strong></div><div class="metric"><span>Coefficient of determination (R²)</span><strong id="reg-r2">—</strong></div><div class="metric"><span>RMSE against 1:1</span><strong id="reg-rmse">—</strong></div><div class="metric"><span>Bias (DSSAT − WaPOR)</span><strong id="reg-bias">—</strong></div><p class="small">Repeated grid-year records; descriptive cross-product agreement, not independent field validation. Missing years were not imputed.</p></aside></div>
+  <h3>All four cultivars · selected period and year</h3><div class="table-wrap"><table><thead><tr><th>Cultivar</th><th>n</th><th>R²</th><th>RMSE (mm)</th><th>MAE (mm)</th><th>Bias (mm)</th></tr></thead><tbody id="reg-table"></tbody></table></div>
+</section>
+<section id="landcover" role="tabpanel" aria-labelledby="tab-landcover" class="panel" hidden>
+  <div class="panel-head"><div><p class="eyebrow">MapSPAM · 2020</p><h2>Major crop distribution</h2><p>Reported crop areas for the five crops selected in the original study: maize, coffee, beans, sugarcane and sorghum.</p></div><button class="outline" id="land-download">Export selected areas CSV ↓</button></div>
+  <div class="filters"><label>Production system<select id="land-system"></select></label></div>
+  <div class="split"><div class="chartbox"><div id="land-title" class="chart-label"></div><div id="land-bars" class="bars" aria-label="Reported area by major crop"></div></div><aside class="insights"><div class="metric"><span>Five-crop area sum</span><strong id="land-area">—</strong></div><div class="metric"><span>Largest reported crop area</span><strong id="land-largest">—</strong></div><p class="small">Source-area values from the supplied 2020 table. These do not measure national land-cover composition, unique land area, or validated harvested area. The national Dynamic World composition and tree-cover estimate are withheld pending reconciliation with the forest inventory.</p><button class="outline" id="browse-land">Browse crop &amp; exploratory land-cover maps →</button></aside></div>
+  <details><summary>View reported crop areas</summary><div class="table-wrap"><table><thead><tr><th>Crop</th><th>Reported source area (ha)</th></tr></thead><tbody id="land-table"></tbody></table></div></details>
+</section>
+<section id="cropwater" role="tabpanel" aria-labelledby="tab-cropwater" class="panel" hidden>
+  <div class="panel-head"><div><p class="eyebrow">MapSPAM × WaPOR · 2020</p><h2>Major-crop water-volume allocation</h2><p>Explore an area-based accounting scenario for the five study crops, not measured crop-specific water consumption.</p></div><button class="outline" id="water-download">Export selected allocations CSV ↓</button></div>
+  <div class="filters"><label>Allocation method<select id="water-method"></select></label><label>Production system<select id="water-system"></select></label><label>Indicator<select id="water-metric"></select></label></div>
+  <div class="split"><div class="chartbox"><div id="water-title" class="chart-label"></div><div id="water-bars" class="bars" aria-label="Landscape water-volume allocation by major crop"></div></div><aside class="insights"><div class="metric"><span>Five-crop allocation sum</span><strong id="water-total">—</strong></div><div class="metric"><span>Five-crop allocated area sum</span><strong id="water-area">—</strong></div><div class="metric"><span>Study crops shown</span><strong id="water-count">—</strong></div><p class="small">Annual WaPOR landscape depths are allocated using MapSPAM crop-area support. These scenario volumes are not crop-season ET, field measurements, irrigation requirements or validated crop water productivity. Depth, ET ratios and production-based productivity proxies are withheld pending validation. Capacity-capped results are a sensitivity scenario.</p><button class="outline" id="browse-water">Browse water-use maps →</button></aside></div>
+  <details><summary>View selected underlying allocations</summary><div class="table-wrap"><table><thead><tr><th>Crop</th><th id="water-value-heading">Value</th><th>Allocated area (ha)</th></tr></thead><tbody id="water-table"></tbody></table></div></details>
+</section>
+<section id="gallery" role="tabpanel" aria-labelledby="tab-gallery" class="panel" hidden>
+  <div class="panel-head"><div><p class="eyebrow">Original scientific figures</p><h2>Results atlas</h2><p>Explore the original figures by theme. Open any figure for an enlarged, presentation-labeled view.</p></div></div><div class="filters gallery-filters"><label>Theme<select id="gallery-category"><option value="all">All figures</option><option value="land">Crop distribution &amp; land cover</option><option value="water">Water use &amp; ET</option><option value="risk">Climate &amp; water-deficit risk</option><option value="yield">Yield, reliability &amp; productivity</option><option value="regression">DSSAT–WaPOR comparison</option></select></label><label>Subtopic<select id="gallery-subtopic"><option value="all">All subtopics</option></select></label><label>Figure type<select id="gallery-type"><option value="all">All types</option><option value="map">Maps</option><option value="chart">Charts &amp; figures</option></select></label><label>Search figures<input id="gallery-search" type="search" placeholder="e.g., transpiration, yield, drought"></label></div><p id="gallery-count" class="small" aria-live="polite"></p>
+  <div id="gallery-items" class="gallery"></div>
+  <div class="pagination"><button id="gallery-prev" class="outline">← Previous</button><span id="gallery-page" aria-live="polite"></span><button id="gallery-next" class="outline">Next →</button></div>
+</section>
+<aside class="cultivar-note"><strong>Cultivar key:</strong> C1 = Cultivar 1 (GF0001); C2 = Cultivar 2 (GF0101); C3 = Cultivar 3 (GF0201); C4 = Cultivar 4 (IB0065). Codes are retained in the underlying research records for traceability.</aside><footer>El Salvador AgriGeoAI <span>·</span> <a href="methodology.html">Interpretation, limitations and provenance</a></footer>
+</main>
+<dialog id="figure-dialog" aria-labelledby="figure-title"><div class="figure-dialog-header"><div><h2 id="figure-title"></h2><p id="figure-subtitle" class="small"></p></div><button class="outline" id="figure-close" type="button">Close ✕</button></div><div id="figure-large" class="figure-large"></div><p id="figure-description" class="small"></p></dialog>
+<noscript>This explorer requires JavaScript. The selected derived records are included in the portfolio data bundle.</noscript>
+<script src="data.js"></script><script src="figures.js"></script><script src="app.js"></script></body></html>
