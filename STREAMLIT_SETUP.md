@@ -1,4 +1,4 @@
-# Streamlit companion — El Salvador AgriGeoAI
+# Streamlit companion — El Salvador AgriGeoInt
 
 This add-on reuses the approved 70-figure public portfolio. The existing GitHub Pages dashboard stays unchanged. All Streamlit charts are native Python/Altair with Streamlit widgets, using the same supplied selected records in docs/data.js. No private datasets or manuscript-reserved static regression figures are added.
 

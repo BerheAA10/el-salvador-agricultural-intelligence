@@ -1,4 +1,6 @@
-# El Salvador AgriGeoAI
+# El Salvador AgriGeoInt
+
+*Agricultural Geospatial Intelligence*
 
 **Integrated Earth observation, geospatial analytics and process-based crop modeling for rainfed maize in El Salvador.**
 

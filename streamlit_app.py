@@ -9,7 +9,7 @@ from portfolio_data import (
     crop_rows, filter_figures, figure_path, figure_html, boundary_rows,
 )
 
-st.set_page_config(page_title="El Salvador AgriGeoAI", page_icon="🌱", layout="wide")
+st.set_page_config(page_title="El Salvador AgriGeoInt", page_icon="🌱", layout="wide")
 # The approved matched-month subset can exceed Altair’s default 5,000 rows
 # by nine records; keep every supplied observation rather than sampling.
 alt.data_transformers.disable_max_rows()
@@ -47,8 +47,8 @@ def crop_chart(df, metric, label, unit):
     st.altair_chart(ch,width="stretch")
 
 with st.sidebar:
-    st.markdown("### AgriGeoAI")
-    st.caption("EL SALVADOR · RESEARCH PORTFOLIO")
+    st.markdown("### AgriGeoInt")
+    st.caption("Agricultural Geospatial Intelligence · El Salvador")
     page=st.radio("Explore", PAGES, label_visibility="collapsed")
     st.divider()
     st.markdown(f"[GitHub Pages dashboard ↗]({PAGE_URL})")
@@ -234,4 +234,4 @@ else:
 
 st.divider()
 st.caption("Cultivar key: C1 = Cultivar 1 (GF0001); C2 = Cultivar 2 (GF0101); C3 = Cultivar 3 (GF0201); C4 = Cultivar 4 (IB0065).")
-st.caption("El Salvador AgriGeoAI · Python & Streamlit companion portfolio")
+st.caption("El Salvador AgriGeoInt · Python & Streamlit companion portfolio")
