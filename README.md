@@ -53,7 +53,7 @@ flowchart LR
 ## Interactive results
 
 - Historical national yield, productivity, and production risk by cultivar, nitrogen rate, and year range.
-- Native-grid spatial indicators with location selection and CSV exports.
+- Native-grid spatial indicators with location selection, CSV exports and the supplied El Salvador national administrative boundary (WGS 84; display only).
 - Descriptive satellite–crop-model agreement for ET and transpiration, by period, year and cultivar.
 - Reported area and **area-allocated annual water volumes** for the five focal crops, with production-system and allocation-method filters.
 - Searchable, filtered figure atlas, including 2025 landscape water-use maps and historical modeled yield and water-deficit risk. Three specific static ET/transpiration regression figures are reserved for manuscript preparation; the interactive comparison remains available.

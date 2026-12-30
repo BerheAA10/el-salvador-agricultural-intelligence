@@ -65,6 +65,14 @@ def figures():
     assert len(f) == 70 and not (WITHHELD & {r["file"] for r in f}), "Use public portfolio version 2"
     return f
 
+@lru_cache(maxsize=1)
+def boundary():
+    return read_bundle(DOCS / "boundary.js", "window.AGRIGEO_BOUNDARY =")
+
+def boundary_rows():
+    return [{"Ring": str(i), "Order": j, "Longitude": lon, "Latitude": lat}
+            for i, ring in enumerate(boundary()["rings"]) for j, (lon, lat) in enumerate(ring)]
+
 def annual_rows(metric, cultivar, nitrogen, start, end):
     j = 3 + data()["metrics"].index(metric)
     return [{"Year": r[0], "Value": r[j]} for r in data()["annual"] if r[1] == nitrogen and r[2] == cultivar and start <= r[0] <= end]
@@ -147,5 +155,7 @@ def figure_html(f):
             a,b=map(float,o["stripe"])
             background=f"linear-gradient(to right,#fff 0%,#fff {a}%,#222 {a}%,#222 {b}%,#fff {b}%,#fff 100%)"
         parts.append(f'<span style="position:absolute;left:{float(o["left"])}%;top:{float(o["top"])}%;width:{float(o["width"])}%;height:{float(o["height"])}%;display:flex;align-items:center;justify-content:{justify};font-family:{font};font-size:{float(o["font"])}cqw;line-height:1;white-space:nowrap;overflow:hidden;background:{background};color:#111;">{escape(o["label"])}</span>')
+    for o in f.get("headingOverlays", []):
+        parts.append(f'<span style="position:absolute;left:{float(o["left"])}%;top:{float(o["top"])}%;width:{float(o["width"])}%;height:{float(o["height"])}%;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:600;font-size:{float(o["font"])}cqw;line-height:1;white-space:nowrap;overflow:hidden;background:#fff;color:#111;">{escape(o["label"])}</span>')
     parts.append("</div>")
     return "".join(parts)

@@ -18,7 +18,7 @@ ids['reg-var'].value='ET';ids['gallery-category'].value='all';ids['gallery-type'
 const buttons=['annual','spatial','regression','landcover','cropwater','gallery'].map(id=>{const el=ids['tab-'+id];el.dataset.tab=id;return el});
 const document={getElementById:id=>ids[id],createElement:tag=>new Element(tag),querySelectorAll:()=>buttons,createTextNode:text=>text};
 const sandbox={window:{devicePixelRatio:1,addEventListener:()=>{}},document,console,setTimeout,clearTimeout,Math,Number,String,URL,Blob};vm.createContext(sandbox);
-for(const f of ['data.js','figures.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),sandbox);
+for(const f of ['data.js','figures.js','boundary.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),sandbox);
 const D=sandbox.window.AGRIGEO_DATA,figures=sandbox.window.AGRIGEO_FIGURES;
 assert.equal(ids['annual-last'].textContent.includes('t/ha'),true);
 assert.equal(ids['annual-table'].children.length,31);
@@ -41,10 +41,21 @@ assert.ok(figures.every(f=>!f.file.includes('v3_qa_')&&!['land_cover_composition
 for(const file of ['Growing_season_ET.png','Growing_season_T.png','All_months_pooled_ET.png']){assert.ok(!figures.some(f=>f.file===file),file);assert.ok(!fs.existsSync(path.join(root,'assets',file)),file)}
 for(const f of figures){assert.ok(fs.existsSync(path.join(root,'assets',f.file)),f.file);for(const o of f.overlays){assert.ok(/^C[1-4]$/.test(o.label));assert.ok(o.left>=0&&o.top>=0&&o.left+o.width<100&&o.top+o.height<100,f.file)}}
 ids['gallery-category'].value='land';ids['gallery-category'].listeners.change();ids['gallery-type'].value='map';ids['gallery-type'].listeners.change();assert.ok(ids['gallery-count'].textContent.includes('matching figures'));ids['gallery-subtopic'].value='Exploratory satellite class fractions';ids['gallery-subtopic'].listeners.change();assert.ok(ids['gallery-items'].children.length>0&&ids['gallery-items'].children.length<12);ids['gallery-type'].value='all';ids['gallery-type'].listeners.change();
-ids['gallery-category'].value='regression';ids['gallery-category'].listeners.change();assert.equal(ids['gallery-items'].children.length,3);
-ids['gallery-search'].value='transpiration';ids['gallery-search'].listeners.input();assert.ok(ids['gallery-items'].children.length>0&&ids['gallery-items'].children.length<3);
+ids['gallery-category'].value='regression';ids['gallery-category'].listeners.change();assert.equal(ids['gallery-items'].children.length,2);
+ids['gallery-search'].value='transpiration';ids['gallery-search'].listeners.input();assert.ok(ids['gallery-items'].children.length>0&&ids['gallery-items'].children.length<2);
 ids['gallery-items'].children[0].children[0].listeners.click();assert.equal(ids['figure-dialog'].open,true);
 ids['figure-close'].listeners.click();assert.equal(ids['figure-dialog'].open,false);
 ids['hero-figure'].listeners.click();assert.equal(ids['figure-title'].textContent,'Historical seasonal water deficit risk');
+const boundary=sandbox.window.AGRIGEO_BOUNDARY;
+assert.equal(boundary.crs,'EPSG:4326');assert.equal(boundary.rings.length,22);assert.equal(boundary.rings.reduce((n,r)=>n+r.length,0),24158);
+for(const r of boundary.rings){assert.deepEqual(r[0],r[r.length-1]);assert.ok(r.every(([x,y])=>x>-90.2&&x<-87.5&&y>13.05&&y<14.55))}
+const waterFigure=figures.find(f=>f.file==='cross_product_maps.png');
+assert.equal(waterFigure.title,'Associated water-use maps: DSSAT');assert.equal(waterFigure.category,'water');assert.equal(waterFigure.headingOverlays.length,4);assert.equal(waterFigure.overlays.length,16);
+ids['gallery-category'].value='water';ids['gallery-category'].listeners.change();ids['gallery-search'].value='Associated water-use maps';ids['gallery-search'].listeners.input();
+assert.equal(ids['gallery-items'].children.length,1);
+ids['gallery-items'].children[0].children[0].listeners.click();
+assert.equal(ids['figure-title'].textContent,waterFigure.title);
+const art=ids['figure-large'].children[0];
+for(const o of waterFigure.headingOverlays)assert.ok(art.children.some(e=>e.textContent===o.label));
 for(const f of ['app.js','data.js','figures.js','methodology.html'])assert.ok(!/(?:GF0{1,3}[12]01|GF0001|IB0065|SAFE\d|FIX\d)/.test(fs.readFileSync(path.join(root,f),'utf8')),f);
 console.log('Passed dashboard mock tests: aliases, year range, selected grid, yearly regression, 70 figure references, five-crop filters and withheld diagnostics, pagination, gallery search/filter, figure overlays and dialog.');

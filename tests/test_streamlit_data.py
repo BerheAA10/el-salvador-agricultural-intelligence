@@ -4,7 +4,7 @@ import unittest
 from portfolio_data import (
     CULTIVARS, CROPS, WATER_METRICS, WITHHELD, data, figures,
     annual_rows, grid_rows, reg_rows, regression_stats, selected_stats,
-    crop_rows, filter_figures, figure_html, figure_path,
+    crop_rows, filter_figures, figure_html, figure_path, boundary, boundary_rows,
 )
 class PublicDataTests(unittest.TestCase):
     def test_design(self):
@@ -46,10 +46,28 @@ class PublicDataTests(unittest.TestCase):
         self.assertEqual(len(fs),70)
         self.assertTrue(all(figure_path(f).is_file() for f in fs))
         self.assertFalse(WITHHELD & {f["file"] for f in fs})
-        self.assertEqual(len(filter_figures("regression")),3)
+        self.assertEqual(len(filter_figures("regression")),2)
         self.assertFalse(any(f["file"].startswith("v3_qa_") for f in fs))
         self.assertEqual(len(filter_figures(query="impossible query 12345")),0)
         self.assertTrue(all(f["category"]=="land" for f in filter_figures("land")))
+    def test_national_boundary(self):
+        b=boundary()
+        self.assertEqual(b["crs"],"EPSG:4326")
+        self.assertEqual(len(b["rings"]),22)
+        self.assertEqual(len(boundary_rows()),24158)
+        for ring in b["rings"]:
+            self.assertEqual(ring[0],ring[-1])
+            self.assertTrue(all(-90.2<x<-87.5 and 13.05<y<14.55 for x,y in ring))
+    def test_water_figure_headings(self):
+        f=next(f for f in figures() if f["file"]=="cross_product_maps.png")
+        self.assertEqual(f["title"],"Associated water-use maps: DSSAT")
+        self.assertEqual(f["category"],"water")
+        self.assertEqual(len(f["headingOverlays"]),4)
+        self.assertEqual(len(f["overlays"]),16)
+        self.assertNotIn("WaPOR",f["title"])
+        markup=figure_html(f)
+        for o in f["headingOverlays"]:
+            self.assertIn(">"+o["label"]+"</span>",markup)
     def test_non_destructive_overlay_markup(self):
         f=next(f for f in figures() if f["overlays"])
         html=figure_html(f)

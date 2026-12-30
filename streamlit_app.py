@@ -6,7 +6,7 @@ import streamlit as st
 from portfolio_data import (
     CULTIVARS, NITROGEN, YEARS, MONTHS, PERIODS, METRICS, WATER_METRICS, METHODS, SYSTEMS,
     CATEGORIES, data, figures, annual_rows, grid_rows, reg_rows, selected_stats,
-    crop_rows, filter_figures, figure_path, figure_html,
+    crop_rows, filter_figures, figure_path, figure_html, boundary_rows,
 )
 
 st.set_page_config(page_title="El Salvador AgriGeoAI", page_icon="🌱", layout="wide")
@@ -32,7 +32,7 @@ def csv_download(df, filename, key):
     st.download_button("Download selection (CSV)", data=df.to_csv(index=False).encode("utf-8"), file_name=filename, mime="text/csv", key=key)
 
 def show_figure(f):
-    if f["overlays"]:
+    if f["overlays"] or f.get("headingOverlays"):
         st.html(figure_html(f))
     else:
         st.image(str(figure_path(f)), width="stretch")
@@ -113,6 +113,12 @@ elif page == "Spatial indicators":
         color=alt.Color("Value:Q", title=f"{label} ({unit})",scale=alt.Scale(scheme="yellowgreenblue")),
         tooltip=["Grid:N",alt.Tooltip("Longitude:Q",format=".4f"),alt.Tooltip("Latitude:Q",format=".4f"),alt.Tooltip("Value:Q",title=label,format=",.3f")],
     )
+    outline=alt.Chart(pd.DataFrame(boundary_rows())).mark_line(color="#354b60",strokeWidth=1.4).encode(
+        x=alt.X("Longitude:Q",title="Longitude (°)",scale=alt.Scale(domain=[-90.2,-87.5],nice=False)),
+        y=alt.Y("Latitude:Q",title="Latitude (°)",scale=alt.Scale(domain=[13.05,14.55],nice=False)),
+        detail="Ring:N", order="Order:Q",
+    )
+    points=points+outline
     if grid!="All grid locations":
         selected=df[df.Grid==grid]
         point=alt.Chart(selected).mark_square(size=180,filled=False,stroke="#192d24",strokeWidth=3).encode(x="Longitude:Q",y="Latitude:Q")
@@ -121,7 +127,7 @@ elif page == "Spatial indicators":
     else:
         selected=df
     st.altair_chart(points.properties(height=480),width="stretch")
-    st.caption(f"{df.Value.notna().sum()} / {len(df)} available grid values. Native simulation centers are shown, not interpolated pixels or exact clipped boundaries.")
+    st.caption(f"{df.Value.notna().sum()} / {len(df)} available grid values. Dark outline: supplied El Salvador national administrative boundary (WGS 84). Native simulation centers are shown, not interpolated pixels or exact clipped cell footprints.")
     csv_download(selected.assign(Cultivar=cultivar,Nitrogen_kg_ha=nitrogen,Indicator=metric,Unit=unit),"grid_selection.csv","grid_dl")
     with st.expander("Underlying grid values"):
         st.dataframe(selected,hide_index=True,width="stretch")
