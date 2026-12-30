@@ -107,10 +107,19 @@ elif page == "Spatial indicators":
     df=pd.DataFrame(grid_rows(metric,cultivar,nitrogen))
     label,unit=METRICS[metric]
     grid=st.selectbox("Inspect a grid location",["All grid locations",*sorted(df.Grid)],key="select_grid")
-    points=alt.Chart(df.dropna(subset=["Value"])).mark_square(size=110,stroke="white",strokeWidth=0.4).encode(
+    valid=df.dropna(subset=["Value"])
+    low=float(valid["Value"].min()) if len(valid) else 0.0
+    high=float(valid["Value"].max()) if len(valid) else 1.0
+    span=high-low if high>low else 1.0
+    spatial_scale=alt.Scale(
+        domain=[low,low+span/2,low+span],
+        range=["#c62d3d","#2b9355","#163171"],
+        interpolate="rgb",nice=False,zero=False,
+    )
+    points=alt.Chart(valid).mark_square(size=110,stroke="white",strokeWidth=0.4).encode(
         x=alt.X("Longitude:Q",title="Longitude (°)",scale=alt.Scale(domain=[-90.2,-87.5],nice=False)),
         y=alt.Y("Latitude:Q",title="Latitude (°)",scale=alt.Scale(domain=[13.05,14.55],nice=False)),
-        color=alt.Color("Value:Q", title=f"{label} ({unit})",scale=alt.Scale(scheme="yellowgreenblue")),
+        color=alt.Color("Value:Q", title=f"{label} ({unit})",scale=spatial_scale),
         tooltip=["Grid:N",alt.Tooltip("Longitude:Q",format=".4f"),alt.Tooltip("Latitude:Q",format=".4f"),alt.Tooltip("Value:Q",title=label,format=",.3f")],
     )
     outline=alt.Chart(pd.DataFrame(boundary_rows())).mark_line(color="#354b60",strokeWidth=1.4).encode(
@@ -127,7 +136,7 @@ elif page == "Spatial indicators":
     else:
         selected=df
     st.altair_chart(points.properties(height=480),width="stretch")
-    st.caption(f"{df.Value.notna().sum()} / {len(df)} available grid values. Dark outline: supplied El Salvador national administrative boundary (WGS 84). Native simulation centers are shown, not interpolated pixels or exact clipped cell footprints.")
+    st.caption(f"{df.Value.notna().sum()} / {len(df)} available grid values. Dark outline: supplied El Salvador national administrative boundary (WGS 84). Red indicates lower selected values, green intermediate values, and dark blue higher values. Native simulation centers are shown, not interpolated pixels or exact clipped cell footprints.")
     csv_download(selected.assign(Cultivar=cultivar,Nitrogen_kg_ha=nitrogen,Indicator=metric,Unit=unit),"grid_selection.csv","grid_dl")
     with st.expander("Underlying grid values"):
         st.dataframe(selected,hide_index=True,width="stretch")
